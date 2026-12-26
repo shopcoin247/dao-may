@@ -1,0 +1,15 @@
+node_modules
+dist
+docs
+tests
+assets
+tools
+database/.local
+database/.backup
+.env
+.admin-credentials
+.claude
+.git
+*.log
+*.md
+*.cmd

@@ -1,0 +1,24 @@
+# Chạy miễn phí trên máy hoặc máy chủ của mình. Mặc định chỉ mở cho 127.0.0.1.
+#   docker compose up -d db                      chỉ database
+#   docker compose --profile web up -d --build   cả game, tự chạy lại khi máy khởi động
+name: dao-may-v2
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: daomay, POSTGRES_DB: daomay, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Hãy đặt POSTGRES_PASSWORD trong .env}" }
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U daomay"], interval: 5s, retries: 10 }
+  game:
+    profiles: [web]
+    build: .
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: "postgres://daomay:${POSTGRES_PASSWORD}@db:5432/daomay"
+      TRUST_PROXY: "${TRUST_PROXY:-0}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      EMBED_ORIGINS: "${EMBED_ORIGINS:-}"
+    ports: ["127.0.0.1:${PORT:-8800}:8800"]
+volumes: { dbdata: {} }

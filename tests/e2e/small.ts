@@ -1,0 +1,13 @@
+// Màn hình nhỏ 360x640 và màn ngang máy tính: kiểm nút bị che, chữ tràn khung.
+import { start, dir } from './lib.ts';
+import sharp from 'sharp';
+import { join } from 'node:path';
+const t = await start(); let bad = 0;
+try {
+  const a = await t.player('tho', 15); await t.fund(a.id, 'H', 1234567); await t.fund(a.id, 'XU', 98765); const p = await t.page(a.token, { width: 360, height: 640 }, 'low'); await p.waitForTimeout(2000); const names: string[] = [];
+  const check = async (n: string) => { const r = await p.evaluate(() => { const app = document.querySelector('.app')!.getBoundingClientRect(), out: string[] = []; for (const e of document.querySelectorAll<HTMLElement>('.app button, .app h1, .app .money, .app .tag')) { const b = e.getBoundingClientRect(); if (!b.width || e.closest('.tabs, .floors')) continue; if (b.left < app.left - 1 || b.right > app.right + 1) out.push(`tràn ngang: ${e.className} "${e.innerText.slice(0, 24)}"`); if (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 2) out.push(`chữ tràn nút: ${e.className} "${e.innerText.slice(0, 24)}"`); } return out; }); bad += r.length; if (r.length) console.log(n, r); await t.shot(p, `_s-${n}`); names.push(n); };
+  for (const [r, ms] of [['home', 800], ['hero', 1200], ['pet', 1200], ['gear', 1200], ['map', 500], ['tower', 500], ['arena', 500], ['market', 600], ['wallet', 600], ['friends', 500], ['quests', 500], ['events', 500], ['profile', 500], ['farm', 1800]] as const) { await t.go(p, r, null, ms); await check(r); } await p.getByRole('button', { name: 'Chuồng gà' }).click(); await p.waitForTimeout(300); await check('coop'); await p.getByRole('button', { name: 'Đóng' }).click(); const v = (await a.call('tower.start', { floor: 1 })).data; await t.go(p, 'battle', v, 2000); await check('battle');
+  const W = 270, H = 480, N = 8; await sharp({ create: { width: W * N, height: H * Math.ceil(names.length / N), channels: 3, background: '#222' } }).composite(await Promise.all(names.map(async (n, i) => ({ input: await sharp(join(dir, `_s-${n}.jpg`)).resize(W, H).toBuffer(), left: (i % N) * W, top: Math.floor(i / N) * H })))).jpeg({ quality: 80 }).toFile(join(dir, '_small.jpg'));
+  const d = await t.chrome.newContext({ viewport: { width: 1366, height: 768 } }), q = await d.newPage(); await d.addInitScript(`localStorage.setItem('dm.token','${a.token}')`); await q.goto(t.url); await q.waitForTimeout(3000); await t.shot(q, '_may-tinh');
+  console.log(bad ? `${bad} chỗ cần sửa` : 'MÀN NHỎ: ĐẠT'); if (bad) process.exitCode = 1;
+} catch (e) { console.error(e); process.exitCode = 1; } finally { console.log(t.errors.join('\n')); await t.stop(); } process.exit();

@@ -1,0 +1,56 @@
+{
+  "name": "dao-may",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "assets": "node tools/build-models.ts && node tools/optimize-assets.ts",
+    "icons": "node tools/render-icons.ts",
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-concurrency=4 tests/*.test.ts",
+    "test:e2e": "node tests/e2e/play.ts",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "node server/src/core/migrate-cli.ts",
+    "admin:create": "node server/src/admin/create-cli.ts",
+    "test:multi": "node tests/e2e/multi.ts",
+    "test:walk": "node tests/e2e/walk.ts",
+    "test:embed": "node tests/e2e/embed.ts",
+    "test:perf": "node tests/e2e/perf.ts",
+    "tour": "node tests/e2e/tour.ts",
+    "docs:gen": "node tools/gen-docs.ts"
+  },
+  "dependencies": {
+    "@fastify/compress": "^9.4.3",
+    "@fastify/static": "^11.0.0",
+    "@fontsource-variable/baloo-2": "^6.0.0",
+    "@fontsource-variable/nunito": "^6.0.0",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "preact": "^11.3.0",
+    "three": "^0.188.0",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "meshoptimizer": "^1.3.0",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
