@@ -66,6 +66,7 @@ Chép `.env.example` thành `.env`, đặt `POSTGRES_PASSWORD` và `DATABASE_URL
 | `npm run test:e2e` | Người mới chơi từ đăng ký tới nạp, bằng Chrome thật |
 | `npm run test:multi` | Hai người cùng bản đồ, chat, săn tinh thể, đấu trực tiếp, trang quản trị |
 | `npm run test:walk` | Đi lại, gợi ý việc khi lại gần, nuôi cá, bản đồ rộng |
+| `npm run test:social` | Chat thế giới, chat riêng, thăm nhà, xoay và mở rộng góc nhìn |
 | `npm run test:embed` | Game nằm trong website khác |
 | `npm run test:perf` | Tốc độ khung hình với 26 người, CPU bị hãm 6 lần |
 | `npm run tour` | Chụp lại ảnh mọi màn hình |

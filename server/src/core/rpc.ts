@@ -35,7 +35,7 @@ export class Limiter {
   ok(key: string, now = Date.now()) { const b = this.m.get(key) ?? { n: this.burst, t: now }; b.n = Math.min(this.burst, b.n + ((now - b.t) / 1000) * this.rate); b.t = now; this.m.set(key, b); if (b.n < 1) return false; b.n--; return true; }
   sweep(now = Date.now()) { for (const [k, b] of this.m) if (now - b.t > 600e3) this.m.delete(k); }
 }
-export const limits = { api: new Limiter(12, 40), auth: new Limiter(0.2, 10), chat: new Limiter(0.2, 5) };
+export const limits = { api: new Limiter(12, 40), auth: new Limiter(0.2, 10), chat: new Limiter(0.2, 5), visit: new Limiter(1 / 600, 1) };
 
 const parse = (d: Def, input: unknown) => { const r = d.schema.safeParse(input ?? {}); if (!r.success) throw new GameError('Dữ liệu gửi lên không hợp lệ', 'invalid'); return r.data; };
 export async function playerByToken(db: Q, token: string | undefined, now: number) {

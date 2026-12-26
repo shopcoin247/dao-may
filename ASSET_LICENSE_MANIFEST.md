@@ -4,7 +4,7 @@ Tệp này sinh tự động bằng `npm run docs:gen`, đọc đúng các model
 
 ## Anh Hùng
 
-Đã chỉnh: đổi bảng màu theo ngũ hành, thu gọn lưới, tạo bản nhẹ, gộp động tác.
+Đã chỉnh: đổi bảng màu theo ngũ hành, thu gọn lưới, tạo bản nhẹ, gộp động tác, chỉnh tỷ lệ cơ thể. Giáp, sừng, vương miện, cánh do dự án tự dựng trong `tools/hero-armor.ts`.
 
 | Tài sản | Dùng cho | Nguồn | Link | Tác giả | Giấy phép | Thương mại | Ghi công | Ngày tải hoặc tạo |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,22 +33,22 @@ Tệp này sinh tự động bằng `npm run docs:gen`, đọc đúng các model
 
 | Tài sản | Dùng cho | Nguồn | Link | Tác giả | Giấy phép | Thương mại | Ghi công | Ngày tải hoặc tạo |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pets/ty.glb | Tý (Chuột): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/suu.glb | Sửu (Trâu): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/dan.glb | Dần (Hổ): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/mao.glb | Mão (Mèo): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/thin.glb | Thìn (Rồng): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/ti.glb | Tỵ (Rắn): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/ngo.glb | Ngọ (Ngựa): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/mui.glb | Mùi (Dê): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/than.glb | Thân (Khỉ): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/dau.glb | Dậu (Gà): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/tuat.glb | Tuất (Chó): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/hoi.glb | Hợi (Lợn): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/phuong-hoang.glb | Phượng Hoàng (Phượng): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/dai-bang.glb | Đại Bàng (Đại bàng): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/ky-lan.glb | Kỳ Lân (Kỳ lân): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
-| pets/kim-quy.glb | Kim Quy (Rùa thần): model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/ty.glb | Chuột: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/suu.glb | Trâu: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/dan.glb | Hổ: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/mao.glb | Mèo: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/thin.glb | Rồng: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/ti.glb | Rắn: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/ngo.glb | Ngựa: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/mui.glb | Dê: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/than.glb | Khỉ: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/dau.glb | Gà: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/tuat.glb | Chó: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/hoi.glb | Lợn: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/phuong-hoang.glb | Phượng Hoàng: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/dai-bang.glb | Đại Bàng: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/ky-lan.glb | Kỳ Lân: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
+| pets/kim-quy.glb | Rùa Thần: model, màu, xương, 6 động tác, bản nhẹ | Tự tạo trong dự án | `tools/build-models.ts` | Dự án Đảo Mây | Thuộc dự án | Có | Không | 2026-12-26 |
 
 ## Vũ khí, khiên, mũ
 

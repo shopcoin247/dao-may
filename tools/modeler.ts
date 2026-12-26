@@ -50,6 +50,8 @@ export class Model {
     return this.add(boneR, geo, color, { ...o, p: [-p[0], p[1], p[2]], r: [r[0], -r[1], -r[2]] });
   }
   anim(name: string, dur: number, tracks: Record<string, Track>) { this.anims.push({ name, dur, tracks: Object.fromEntries(Object.entries(tracks).filter(([b]) => this.has(b))) }); return this; }
+  /** Dữ liệu thô để gộp vào nhân vật khác: mỗi đỉnh bám 1 xương theo tên. */
+  raw() { return { pos: this.pos, nor: this.nor, col: this.col, idx: this.idx, bone: this.joint.map((j) => this.bones[j].name) }; }
   get tris() { return this.idx.length / 3; }
 
   async save(file: string) {

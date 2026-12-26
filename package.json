@@ -20,6 +20,7 @@
     "admin:create": "node server/src/admin/create-cli.ts",
     "test:multi": "node tests/e2e/multi.ts",
     "test:walk": "node tests/e2e/walk.ts",
+    "test:social": "node tests/e2e/social.ts",
     "test:embed": "node tests/e2e/embed.ts",
     "test:perf": "node tests/e2e/perf.ts",
     "tour": "node tests/e2e/tour.ts",

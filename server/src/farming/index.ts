@@ -1,7 +1,7 @@
 // Nông trại, chăn nuôi, nấu ăn, đảo cá nhân.
 import { CROPS, DECOS, FARM_RADIUS, FISH, ITEMS, RECIPES, type Crop, type Fish } from '../../../shared/catalog.ts';
-import { HOUR } from '../../../shared/balance.ts';
-import { action, need, query, z, type Ctx } from '../core/rpc.ts';
+import { dayKey, HOUR } from '../../../shared/balance.ts';
+import { action, limits, need, query, z, type Ctx } from '../core/rpc.ts';
 import { bump, give, pick, take } from '../core/items.ts';
 import { henNow } from '../core/world.ts';
 import { mintXu, pay } from '../economy/ledger.ts';
@@ -61,9 +61,19 @@ action('island.place', 'Mua và đặt đồ trang trí', z.object({ deco: z.str
 });
 action('island.remove', 'Dỡ đồ trang trí, hoàn nửa giá', z.object({ id: z.number().int() }), async (c, i) => { const r = await c.q.one('DELETE FROM island_items WHERE id = $1 AND player_id = $2 RETURNING deco', [i.id, c.pid]); need(r, 'Không tìm thấy món đồ'); await mintXu(c.q, c.pid, Math.floor(DECOS[r.deco].price / 2), 'island.remove', c.now); });
 query('island.visit', 'Thăm đảo của người chơi khác', z.object({ id: z.number().int() }), async (c, i) => {
-  const p = await c.q.one('SELECT * FROM players WHERE id = $1', [i.id]); need(p, 'Không tìm thấy đảo'); const s = await c.w.state(c.q, i.id, c.now);
-  return { id: p.id, name: p.display, plots: p.plots, coops: p.coops, pond: p.pond, farm: s.farm, island: s.island, hero: p.hero, pet: s.pets.find((x) => x.id === p.pet_id)?.species ?? null, look: Object.fromEntries(s.gear.filter((g) => g.by === p.hero).map((g) => [g.slot, g.rarity])) };
+  const p = await c.q.one('SELECT * FROM players WHERE id = $1', [i.id]); need(p?.hero, 'Không tìm thấy đảo'); need(!(await c.q.one('SELECT 1 AS x FROM blocks WHERE (a = $1 AND b = $2) OR (a = $2 AND b = $1)', [c.pid, i.id])), 'Không vào được đảo này'); const s = await c.w.state(c.q, i.id, c.now), f = await c.q.one("SELECT 1 AS x FROM friends WHERE status = 'ok' AND ((a = $1 AND b = $2) OR (a = $2 AND b = $1))", [c.pid, i.id]), liked = await c.q.one('SELECT 1 AS x FROM island_likes WHERE owner = $1 AND day = $2 AND visitor = $3', [i.id, dayKey(c.now), c.pid]);
+  if (i.id !== c.pid && limits.visit.ok(`${c.pid}:${i.id}`)) c.w.push(i.id, { t: 'toast', text: `${c.me.display} đang ghé thăm đảo của bạn` });
+  return { id: p.id, name: p.display, level: s.me.level, friend: !!f, likes: s.likes, liked: !!liked, online: c.w.online().includes(p.id), plots: p.plots, coops: p.coops, pond: p.pond, farm: s.farm, island: s.island, hero: p.hero, pet: s.pets.find((x) => x.id === p.pet_id)?.species ?? null, look: Object.fromEntries(s.gear.filter((g) => g.by === p.hero).map((g) => [g.slot, g.rarity])) };
 });
+const HEARTS = '(SELECT COUNT(*)::int FROM island_likes l WHERE l.owner = p.id)', OPEN = 'p.id <> $1 AND p.hero IS NOT NULL AND (p.banned_until IS NULL OR p.banned_until < $2) AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.a = $1 AND b.b = p.id) OR (b.a = p.id AND b.b = $1))', MATE = "EXISTS (SELECT 1 FROM friends f WHERE f.status = 'ok' AND ((f.a = $1 AND f.b = p.id) OR (f.a = p.id AND f.b = $1)))";
+query('island.tour', 'Danh sách đảo để ghé thăm: đang chơi, bạn bè, được thả tim nhiều', z.object({ kind: z.enum(['online', 'friends', 'top']).default('online') }), async (c, i) => {
+  const on = c.w.online(), set = new Set(on); return (await c.q.rows(`SELECT p.id, p.display AS name, p.level, p.hero, p.last_seen, ${HEARTS} AS likes, ${MATE} AS friend FROM players p WHERE ${OPEN} ${i.kind === 'friends' ? `AND ${MATE}` : ''} ORDER BY ${i.kind === 'top' ? 'likes DESC, p.level DESC' : `(p.id IN (${on.length ? on.map(Number).join(',') : '0'})) DESC, p.last_seen DESC`}, p.id LIMIT 40`, [c.pid, new Date(c.now)])).map((r) => ({ ...r, online: set.has(r.id) }));
+});
+query('island.random', 'Chọn ngẫu nhiên một đảo của người chơi gần đây', z.object({ not: z.number().int().optional() }), async (c, i) => { const r = await c.q.one(`SELECT id FROM (SELECT p.id FROM players p WHERE ${OPEN} AND p.id <> $3 ORDER BY p.last_seen DESC LIMIT 200) x ORDER BY random() LIMIT 1`, [c.pid, new Date(c.now), i.not ?? 0]); need(r, 'Chưa có đảo nào khác để ghé'); return { id: r.id }; });
+action('island.like', 'Thả tim cho đảo, mỗi ngày một lần mỗi đảo', z.object({ id: z.number().int() }), async (c, i) => {
+  need(i.id !== c.pid, 'Hãy thả tim cho đảo của người khác'); need(await c.q.one(`SELECT 1 AS x FROM players p WHERE ${OPEN} AND p.id = $3`, [c.pid, new Date(c.now), i.id]), 'Không tìm thấy đảo');
+  need(await c.q.run('INSERT INTO island_likes (owner, day, visitor) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [i.id, dayKey(c.now), c.pid]), 'Hôm nay bạn đã thả tim đảo này'); c.w.push(i.id, { t: 'toast', text: `${c.me.display} đã thả tim cho đảo của bạn` }); return { likes: (await c.q.one('SELECT COUNT(*)::int AS n FROM island_likes WHERE owner = $1', [i.id]))!.n };
+}, { state: false });
 action('island.water', 'Tưới cây giúp bạn bè, rút ngắn thời gian lớn', z.object({ id: z.number().int(), idx: Idx }), async (c, i) => {
   need(i.id !== c.pid, 'Hãy nhờ bạn bè tưới giúp'); need(await c.q.one("SELECT 1 AS x FROM friends WHERE status = 'ok' AND ((a = $1 AND b = $2) OR (a = $2 AND b = $1))", [c.pid, i.id]), 'Chỉ tưới được cho bạn bè'); need((await bump(c.q, c.pid, 'water', c.now)) <= 20, 'Hôm nay bạn đã tưới đủ 20 ô');
   const n = await c.q.run("UPDATE farm_plots SET watered_by = $3, ready_at = ready_at - (ready_at - planted_at) * $4::float8 WHERE player_id = $1 AND idx = $2 AND watered_by IS NULL AND ready_at > $5", [i.id, i.idx, c.pid, c.cfg.farm.waterCut, new Date(c.now)]); need(n, 'Ô này không cần tưới');

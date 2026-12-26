@@ -243,22 +243,22 @@ Tệp này sinh tự động từ `shared/balance.ts` và `shared/catalog.ts`. �
 
 | Pet | Phẩm | Hệ | Giá H | Tỉ lệ nở | Kỹ năng |
 | --- | --- | --- | --- | --- | --- |
-| Tý | Thường | Thủy | 150 | 14.58% | Cắn Trộm |
-| Sửu | Thường | Thổ | 150 | 12.50% | Húc Đất |
-| Dần | Sử thi | Mộc | 1100 | 2.08% | Vuốt Hổ |
-| Mão | Thường | Mộc | 150 | 14.58% | Liếm Vết Thương |
-| Thìn | Huyền thoại | Thổ | 8000 | 1.04% | Hơi Thở Rồng |
-| Tỵ | Sử thi | Hỏa | 1100 | 2.08% | Nọc Ngọc |
-| Ngọ | Hiếm | Hỏa | 450 | 5.21% | Phi Nước Đại |
-| Mùi | Thường | Thổ | 150 | 12.50% | Áo Bông |
-| Thân | Hiếm | Kim | 450 | 5.21% | Ném Chuối |
-| Dậu | Thường | Kim | 150 | 12.50% | Gáy Sáng |
-| Tuất | Hiếm | Thổ | 450 | 5.21% | Trung Thành |
-| Hợi | Thường | Thủy | 150 | 12.50% | No Tròn |
+| Chuột | Thường | Thủy | 150 | 14.58% | Cắn Trộm |
+| Trâu | Thường | Thổ | 150 | 12.50% | Húc Đất |
+| Hổ | Sử thi | Mộc | 1100 | 2.08% | Vuốt Hổ |
+| Mèo | Thường | Mộc | 150 | 14.58% | Liếm Vết Thương |
+| Rồng | Huyền thoại | Thổ | 8000 | 1.04% | Hơi Thở Rồng |
+| Rắn | Sử thi | Hỏa | 1100 | 2.08% | Nọc Ngọc |
+| Ngựa | Hiếm | Hỏa | 450 | 5.21% | Phi Nước Đại |
+| Dê | Thường | Thổ | 150 | 12.50% | Áo Bông |
+| Khỉ | Hiếm | Kim | 450 | 5.21% | Ném Chuối |
+| Gà | Thường | Kim | 150 | 12.50% | Gáy Sáng |
+| Chó | Hiếm | Thổ | 450 | 5.21% | Trung Thành |
+| Lợn | Thường | Thủy | 150 | 12.50% | No Tròn |
 | Phượng Hoàng | Thần thoại | Hỏa | 3000 | không nở | Lửa Tái Sinh |
 | Đại Bàng | Thần thoại | Kim | 3000 | không nở | Bổ Nhào |
 | Kỳ Lân | Thần thoại | Mộc | 3000 | không nở | Cát Tường |
-| Kim Quy | Thần thoại | Thủy | 3000 | không nở | Mai Thần |
+| Rùa Thần | Thần thoại | Thủy | 3000 | không nở | Mai Thần |
 
 ## Vật phẩm
 

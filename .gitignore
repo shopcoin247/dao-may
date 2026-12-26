@@ -5,3 +5,4 @@ dist
 database/.local
 database/.backup
 *.log
+docs/screenshots/_*

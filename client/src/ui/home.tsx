@@ -1,9 +1,10 @@
 // Đăng nhập, chọn anh hùng, trang chủ, nhiệm vụ, sự kiện, kho, hồ sơ.
 import { useState } from 'preact/hooks';
-import { HintBtn, useWalkKeys } from '../maps/pad.tsx';
+import { CamBtns, HintBtn, useWalkKeys } from '../maps/pad.tsx';
 import { CHECKIN, ELS, HEROES, ITEMS, QUESTS, type El } from '../../../shared/catalog.ts';
 import { heroExpNeed } from '../../../shared/balance.ts';
-import { act, api, enter, fmt, go, left, logout, now, store, toast, useClock, useStore } from '../core/game.ts';
+import { waiting } from '../social/chat.tsx';
+import { act, api, enter, fmt, go, left, logout, now, openChat, store, toast, useClock, useStore } from '../core/game.ts';
 import { quality, setQuality, type Level } from '../engine/quality.ts';
 import { sfx, sound, toggle } from '../core/audio.ts';
 import { Btn, Empty, Gauge, Icon, ItemTile, Modal, Money, Page, Rewards, Tabs } from './kit.tsx';
@@ -26,16 +27,16 @@ export function TopBar() { const { s } = useStore(); if (!s) return null; const 
 
 const questLeft = () => { const s = store.s!; return QUESTS.filter((q) => !s.claims.includes(`q:${s.day}:${q.id}`)); };
 export const badges = () => { const s = store.s!; return { quests: questLeft().filter((q) => (s.counters[q.metric] ?? 0) >= q.goal).length, events: (s.checkin.day !== s.day ? 1 : 0) + s.events.filter((e) => e.kind === 'gift' && e.starts <= now() && !s.claims.includes(`ev:${e.id}`)).length, friends: s.friendRequests, farm: s.farm.plots.filter((p) => p.ready <= now()).length }; };
-const Side = ({ i, n, to, b }: { i: string; n: string; to: Parameters<typeof go>[0]; b?: number }) => <button type="button" class="side" onClick={() => go(to)}><Icon n={i} s={46} />{!!b && <i class="dot">{b}</i>}<span>{n}</span></button>;
-function HomeWalk() { useWalkKeys(); return <HintBtn act={(id) => go(id as 'farm')} />; }
+const Side = ({ i, n, to, b }: { i: string; n: string; to: Parameters<typeof go>[0] | (() => void); b?: number }) => <button type="button" class="side" onClick={() => (typeof to === 'function' ? to() : go(to))}><Icon n={i} s={46} />{!!b && <i class="dot">{b}</i>}<span>{n}</span></button>;
+function HomeWalk() { useWalkKeys(); return <><CamBtns /><HintBtn act={(id) => go(id as 'farm')} /></>; }
 export function Home() {
   const { s } = useStore(); useClock(); if (!s) return null; const b = badges(), q = questLeft().sort((x, y) => Number((s.counters[y.metric] ?? 0) >= y.goal) - Number((s.counters[x.metric] ?? 0) >= x.goal))[0], done = q && (s.counters[q.metric] ?? 0) >= q.goal, open = s.hunt.start <= now() && s.hunt.end > now();
-  return <><HomeWalk /><TopBar /><div class="sides l"><Side i="nav-event" n="Sự kiện" to="events" b={b.events} /><Side i="nav-quest" n="Nhiệm vụ" to="quests" b={b.quests} /><Side i="nav-board" n="Xếp hạng" to="board" /></div><div class="sides r"><Side i="nav-pet" n="Pet" to="pet" /><Side i="nav-gear" n="Trang bị" to="gear" /><Side i="nav-bag" n="Kho đồ" to="bag" /></div>
+  return <><HomeWalk /><TopBar /><div class="sides l"><Side i="nav-event" n="Sự kiện" to="events" b={b.events} /><Side i="nav-quest" n="Nhiệm vụ" to="quests" b={b.quests} /><Side i="nav-board" n="Xếp hạng" to="board" /><Side i="nav-chat" n="Chat" to={() => { sfx('tap'); openChat({ ch: waiting() ? 'dm' : 'world' }); }} b={waiting()} /></div><div class="sides r"><Side i="nav-pet" n="Pet" to="pet" /><Side i="nav-gear" n="Trang bị" to="gear" /><Side i="nav-bag" n="Kho đồ" to="bag" /><Side i="nav-friends" n="Thăm nhà" to="tour" /></div>
     <div class="homefoot"><div class="stat"><span>Lực chiến</span><b>{fmt(s.me.power)}</b></div>
       <button type="button" class={`huntpill ${open ? 'open' : ''}`} onClick={() => go('hunt')}><Icon n="item-tt-tim" s={34} /><span>{open ? 'Săn tinh thể đang mở' : 'Săn tinh thể sau'}<b>{left((open ? s.hunt.end : s.hunt.start) - now())}</b></span></button></div>
     {q && <button type="button" class={`questpill ${done ? 'done' : ''}`} onClick={() => (done ? void act('quest.claim', { id: q.id }, `Nhận ${q.xu} Xu`) : go(q.go as 'farm'))}><span class="grow"><b>{q.name}</b><small>{Math.min(q.goal, s.counters[q.metric] ?? 0)}/{q.goal}</small></span><em>{done ? 'Nhận thưởng' : 'Đi tới'}</em></button>}</>;
 }
-export function Nav() { const { route, s } = useStore(); if (!s) return null; const b = badges(), T = [['home', 'nav-home', 'Đảo', 0], ['hero', 'nav-hero', 'Anh Hùng', 0], ['map', 'nav-map', 'Bản Đồ', 0], ['market', 'nav-market', 'Chợ', 0], ['friends', 'nav-friends', 'Bạn Bè', b.friends + store.unread]] as const; return <nav class="nav" aria-label="Điều hướng chính">{T.map(([r, i, n, d]) => <button type="button" aria-current={route === r ? 'page' : undefined} class={`${route === r ? 'on' : ''} ${r === 'map' ? 'mid' : ''}`} onClick={() => go(r)}><Icon n={i} s={r === 'map' ? 62 : 42} />{d > 0 && <i class="dot">{d}</i>}<span>{n}</span></button>)}</nav>; }
+export function Nav() { const { route, s } = useStore(); if (!s) return null; const b = badges(), T = [['home', 'nav-home', 'Đảo', 0], ['hero', 'nav-hero', 'Anh Hùng', 0], ['map', 'nav-map', 'Bản Đồ', 0], ['market', 'nav-market', 'Chợ', 0], ['friends', 'nav-friends', 'Bạn Bè', b.friends + s.dmUnread]] as const; return <nav class="nav" aria-label="Điều hướng chính">{T.map(([r, i, n, d]) => <button type="button" aria-current={route === r ? 'page' : undefined} class={`${route === r ? 'on' : ''} ${r === 'map' ? 'mid' : ''}`} onClick={() => go(r)}><Icon n={i} s={r === 'map' ? 62 : 42} />{d > 0 && <i class="dot">{d}</i>}<span>{n}</span></button>)}</nav>; }
 
 export function Quests() { const { s } = useStore(); if (!s) return null; return <Page title="Nhiệm vụ hằng ngày"><p class="hint">Làm mới lúc 0 giờ theo giờ Việt Nam.</p><div class="list">{QUESTS.map((q) => { const n = Math.min(q.goal, s.counters[q.metric] ?? 0), got = s.claims.includes(`q:${s.day}:${q.id}`), ok = n >= q.goal; return <div class={`row ${got ? 'dim' : ''}`}><div class="grow"><b>{q.name}</b><Gauge v={n} max={q.goal} c={ok ? 'var(--mint)' : undefined} text={`${n}/${q.goal}`} /><div class="mini"><Money cur="XU" n={q.xu} s={18} />{Object.entries(q.items ?? {}).map(([k, x]) => <span class="money"><Icon n={`item-${k}`} s={22} />x{x}</span>)}</div></div>{got ? <span class="tag">Đã nhận</span> : ok ? <Btn small kind="mint" on={() => act('quest.claim', { id: q.id }, 'Đã nhận thưởng')}>Nhận</Btn> : <Btn small kind="plain" on={() => go(q.go as 'farm')}>Đi tới</Btn>}</div>; })}</div></Page>; }
 

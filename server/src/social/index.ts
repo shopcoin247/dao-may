@@ -18,18 +18,33 @@ action('friends.remove', 'Hủy bạn hoặc từ chối lời mời', z.object(
 
 // ───── Trò chuyện ─────
 const guildOf = (c: Ctx) => c.q.one('SELECT m.*, g.name, g.level, g.exp, g.owner FROM guild_members m JOIN guilds g ON g.id = m.guild_id WHERE m.player_id = $1', [c.pid]);
-async function channel(c: Ctx, ch: string, to?: number) {
+const blocked = (c: Ctx, id: number) => c.q.one('SELECT 1 AS x FROM blocks WHERE (a = $1 AND b = $2) OR (a = $2 AND b = $1)', [c.pid, id]);
+async function channel(c: Ctx, ch: string, to?: number, sending = false) {
   if (ch === 'world') return { key: 'world', send: (m: object) => c.w.broadcast(m) };
   if (ch === 'guild') { const g = await guildOf(c); need(g, 'Bạn chưa vào bang hội'); const ids = (await c.q.rows('SELECT player_id FROM guild_members WHERE guild_id = $1', [g.guild_id])).map((r) => r.player_id); return { key: `guild:${g.guild_id}`, send: (m: object) => ids.forEach((p) => c.w.push(p, m)) }; }
-  need(to && (await c.q.one("SELECT 1 AS x FROM friends WHERE status = 'ok' AND ((a = $1 AND b = $2) OR (a = $2 AND b = $1))", [c.pid, to])), 'Chỉ nhắn riêng được cho bạn bè'); return { key: pairKey(c.pid, to), send: (m: object) => { c.w.push(to, m); c.w.push(c.pid, m); } };
+  need(to && to !== c.pid && (await c.q.one('SELECT 1 AS x FROM players WHERE id = $1 AND hero IS NOT NULL', [to])), 'Không tìm thấy người chơi');
+  if (sending) {
+    need(!(await blocked(c, to)), 'Không nhắn được cho người này');
+    // Ai cũng nhắn riêng được; người lạ thì mỗi ngày mở tối đa 20 hội thoại mới để chặn rải tin.
+    if (!(await c.q.one("SELECT 1 AS x FROM friends WHERE status = 'ok' AND ((a = $1 AND b = $2) OR (a = $2 AND b = $1))", [c.pid, to])) && !(await c.q.one('SELECT 1 AS x FROM dm_threads WHERE player_id = $1 AND other = $2', [c.pid, to]))) need((await bump(c.q, c.pid, 'dmnew', c.now)) <= 20, 'Hôm nay bạn đã nhắn cho quá nhiều người lạ');
+  }
+  return { key: pairKey(c.pid, to), send: (m: object) => { c.w.push(to, m); c.w.push(c.pid, m); } };
 }
 const Ch = z.object({ ch: z.enum(['world', 'guild', 'dm']), to: Id.optional() });
 action('chat.send', 'Gửi tin nhắn', Ch.extend({ text: z.string().trim().min(1).max(400) }), async (c, i) => {
   need(i.text.length <= c.cfg.chat.maxLen, `Tối đa ${c.cfg.chat.maxLen} ký tự`); need(!c.me.muted_until || +new Date(c.me.muted_until) < c.now, 'Bạn đang bị cấm trò chuyện'); if (!c.w.test && !limits.chat.ok(`c${c.pid}`)) throw new GameError('Bạn nhắn nhanh quá', 'rate', 429);
-  const ch = await channel(c, i.ch, i.to), text = i.text.replace(/\p{Cc}/gu, ' '), r = (await c.q.one('INSERT INTO messages (channel, sender, name, body, at) VALUES ($1,$2,$3,$4,$5) RETURNING id', [ch.key, c.pid, c.me.display, text, new Date(c.now)]))!; await bump(c.q, c.pid, 'chat', c.now);
+  const ch = await channel(c, i.ch, i.to, true), text = i.text.replace(/\p{Cc}/gu, ' '), r = (await c.q.one('INSERT INTO messages (channel, sender, name, body, at) VALUES ($1,$2,$3,$4,$5) RETURNING id', [ch.key, c.pid, c.me.display, text, new Date(c.now)]))!; await bump(c.q, c.pid, 'chat', c.now);
+  // Ghi hai hàng theo thứ tự mã người chơi để hai bên nhắn cùng lúc không khóa chéo.
+  if (i.ch === 'dm') { const [a, b] = [Math.min(c.pid, i.to!), Math.max(c.pid, i.to!)]; await c.q.run('INSERT INTO dm_threads (player_id, other, last_id, read_id) VALUES ($1::bigint,$2::bigint,$3::bigint,$4::bigint),($2::bigint,$1::bigint,$3::bigint,$5::bigint) ON CONFLICT (player_id, other) DO UPDATE SET last_id = GREATEST(dm_threads.last_id, EXCLUDED.last_id), read_id = GREATEST(dm_threads.read_id, EXCLUDED.read_id)', [a, b, r.id, a === c.pid ? r.id : 0, b === c.pid ? r.id : 0]); }
   const m = { t: 'chat', ch: i.ch, id: r.id, from: c.pid, to: i.to, name: c.me.display, text, at: c.now }; ch.send(m); return m;
 }, { state: false });
 query('chat.history', 'Tin nhắn gần đây của kênh', Ch, async (c, i) => { const ch = await channel(c, i.ch, i.to); return (await c.q.rows('SELECT id, sender AS "from", name, body AS text, at FROM messages WHERE channel = $1 AND NOT hidden ORDER BY id DESC LIMIT $2', [ch.key, c.cfg.chat.keep])).reverse().map((m) => ({ ...m, at: +new Date(m.at) })); });
+query('chat.threads', 'Danh sách hội thoại riêng, mới nhất trước', z.object({}), async (c) => { const on = new Set(c.w.online()); return (await c.q.rows("SELECT t.other AS id, p.display AS name, p.hero, p.level, CASE WHEN m.hidden THEN 'Tin nhắn đã bị ẩn' ELSE m.body END AS text, m.sender = $1 AS mine, m.at, t.last_id > t.read_id AS fresh FROM dm_threads t JOIN players p ON p.id = t.other JOIN messages m ON m.id = t.last_id WHERE t.player_id = $1 AND NOT EXISTS (SELECT 1 FROM blocks b WHERE b.a = $1 AND b.b = t.other) ORDER BY t.last_id DESC LIMIT 60", [c.pid])).map((r) => ({ ...r, at: +new Date(r.at), online: on.has(r.id) })); });
+action('chat.read', 'Đánh dấu đã đọc hội thoại riêng', z.object({ id: Id }), async (c, i) => { await c.q.run('UPDATE dm_threads SET read_id = last_id WHERE player_id = $1 AND other = $2', [c.pid, i.id]); });
+action('chat.block', 'Chặn hoặc bỏ chặn một người chơi. Chặn thì hủy luôn kết bạn', z.object({ id: Id, on: z.boolean() }), async (c, i) => {
+  need(i.id !== c.pid && (await c.q.one('SELECT 1 AS x FROM players WHERE id = $1', [i.id])), 'Không tìm thấy người chơi'); if (!i.on) { await c.q.run('DELETE FROM blocks WHERE a = $1 AND b = $2', [c.pid, i.id]); return; }
+  need((await c.q.one('SELECT COUNT(*)::int AS n FROM blocks WHERE a = $1', [c.pid]))!.n < 200, 'Danh sách chặn đã đầy'); await c.q.run('INSERT INTO blocks (a, b, at) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [c.pid, i.id, new Date(c.now)]); await c.q.run('DELETE FROM friends WHERE (a = $1 AND b = $2) OR (a = $2 AND b = $1)', [c.pid, i.id]);
+});
 action('chat.report', 'Tố cáo người chơi', z.object({ id: Id, message: Id.optional(), reason: z.string().trim().min(3).max(200) }), async (c, i) => { need((await bump(c.q, c.pid, 'report', c.now)) <= 5, 'Hôm nay bạn đã gửi đủ 5 tố cáo'); await c.q.run('INSERT INTO reports (reporter, target, message_id, reason, at) VALUES ($1,$2,$3,$4,$5)', [c.pid, i.id, i.message ?? null, i.reason, new Date(c.now)]); }, { state: false });
 
 // ───── Bang hội ─────

@@ -39,26 +39,26 @@ export const HEROES: Record<El, Hero> = {
 export type Tier = 'thuong' | 'hiem' | 'su-thi' | 'huyen-thoai' | 'than-thoai';
 export const TIER_NAME: Record<Tier, string> = { thuong: 'Thường', hiem: 'Hiếm', 'su-thi': 'Sử thi', 'huyen-thoai': 'Huyền thoại', 'than-thoai': 'Thần thoại' };
 export type PetSkill = { name: string; k: StatusKind | 'strike' | 'heal'; v: number; turns?: number };
-export interface PetDef { id: string; name: string; animal: string; tier: Tier; el: El; kind: 'giap' | 'than'; price: number; rate: number; trait: string; skill: PetSkill; fly?: boolean }
-const P = (id: string, name: string, animal: string, tier: Tier, el: El, price: number, rate: number, trait: string, skill: PetSkill, kind: 'giap' | 'than' = 'giap', fly = false): PetDef => ({ id, name, animal, tier, el, kind, price, rate, trait, skill, fly });
+export interface PetDef { id: string; name: string; tier: Tier; el: El; kind: 'giap' | 'than'; price: number; rate: number; trait: string; skill: PetSkill; fly?: boolean }
+const P = (id: string, name: string, tier: Tier, el: El, price: number, rate: number, trait: string, skill: PetSkill, kind: 'giap' | 'than' = 'giap', fly = false): PetDef => ({ id, name, tier, el, kind, price, rate, trait, skill, fly });
 /** Giá (H) và tỉ lệ nở kế thừa bảng số chủ dự án từng dùng. rate = trọng số ra từ Trứng Bí Ẩn. */
 export const PETS: PetDef[] = [
-  P('ty', 'Tý', 'Chuột', 'thuong', 'thuy', 150, 14, 'Tai thính', { name: 'Cắn Trộm', k: 'strike', v: 0.9 }),
-  P('suu', 'Sửu', 'Trâu', 'thuong', 'tho', 150, 12, 'Sừng khỏe', { name: 'Húc Đất', k: 'weaken', v: 0.15, turns: 2 }),
-  P('dan', 'Dần', 'Hổ', 'su-thi', 'moc', 1100, 2, 'Vằn hổ', { name: 'Vuốt Hổ', k: 'strike', v: 1.5 }),
-  P('mao', 'Mão', 'Mèo', 'thuong', 'moc', 150, 14, 'Lông mây bồng', { name: 'Liếm Vết Thương', k: 'heal', v: 0.05 }),
-  P('thin', 'Thìn', 'Rồng', 'huyen-thoai', 'tho', 8000, 1, 'Cánh rồng vàng', { name: 'Hơi Thở Rồng', k: 'burn', v: 0.35, turns: 2 }),
-  P('ti', 'Tỵ', 'Rắn', 'su-thi', 'hoa', 1100, 2, 'Vảy ngọc', { name: 'Nọc Ngọc', k: 'poison', v: 0.35, turns: 3 }),
-  P('ngo', 'Ngọ', 'Ngựa', 'hiem', 'hoa', 450, 5, 'Bờm gió', { name: 'Phi Nước Đại', k: 'strike', v: 1.2 }),
-  P('mui', 'Mùi', 'Dê', 'thuong', 'tho', 150, 12, 'Lông xoăn', { name: 'Áo Bông', k: 'shield', v: 0.06, turns: 2 }),
-  P('than', 'Thân', 'Khỉ', 'hiem', 'kim', 450, 5, 'Đuôi dài', { name: 'Ném Chuối', k: 'slow', v: 0.25, turns: 2 }),
-  P('dau', 'Dậu', 'Gà', 'thuong', 'kim', 150, 12, 'Mào đỏ', { name: 'Gáy Sáng', k: 'atkUp', v: 0.1, turns: 2 }),
-  P('tuat', 'Tuất', 'Chó', 'hiem', 'tho', 450, 5, 'Mũi thính', { name: 'Trung Thành', k: 'defUp', v: 0.2, turns: 2 }),
-  P('hoi', 'Hợi', 'Lợn', 'thuong', 'thuy', 150, 12, 'Mũi hồng', { name: 'No Tròn', k: 'heal', v: 0.045 }),
-  P('phuong-hoang', 'Phượng Hoàng', 'Phượng', 'than-thoai', 'hoa', 3000, 0, 'Lửa tái sinh', { name: 'Lửa Tái Sinh', k: 'heal', v: 0.09 }, 'than', true),
-  P('dai-bang', 'Đại Bàng', 'Đại bàng', 'than-thoai', 'kim', 3000, 0, 'Mắt trời cao', { name: 'Bổ Nhào', k: 'strike', v: 1.9 }, 'than', true),
-  P('ky-lan', 'Kỳ Lân', 'Kỳ lân', 'than-thoai', 'moc', 3000, 0, 'Sừng cát tường', { name: 'Cát Tường', k: 'atkUp', v: 0.2, turns: 2 }, 'than'),
-  P('kim-quy', 'Kim Quy', 'Rùa thần', 'than-thoai', 'thuy', 3000, 0, 'Mai ngọc xanh', { name: 'Mai Thần', k: 'shield', v: 0.12, turns: 2 }, 'than')
+  P('ty', 'Chuột', 'thuong', 'thuy', 150, 14, 'Tai thính', { name: 'Cắn Trộm', k: 'strike', v: 0.9 }),
+  P('suu', 'Trâu', 'thuong', 'tho', 150, 12, 'Sừng khỏe', { name: 'Húc Đất', k: 'weaken', v: 0.15, turns: 2 }),
+  P('dan', 'Hổ', 'su-thi', 'moc', 1100, 2, 'Vằn hổ', { name: 'Vuốt Hổ', k: 'strike', v: 1.5 }),
+  P('mao', 'Mèo', 'thuong', 'moc', 150, 14, 'Lông mây bồng', { name: 'Liếm Vết Thương', k: 'heal', v: 0.05 }),
+  P('thin', 'Rồng', 'huyen-thoai', 'tho', 8000, 1, 'Cánh rồng vàng', { name: 'Hơi Thở Rồng', k: 'burn', v: 0.35, turns: 2 }),
+  P('ti', 'Rắn', 'su-thi', 'hoa', 1100, 2, 'Vảy ngọc', { name: 'Nọc Ngọc', k: 'poison', v: 0.35, turns: 3 }),
+  P('ngo', 'Ngựa', 'hiem', 'hoa', 450, 5, 'Bờm gió', { name: 'Phi Nước Đại', k: 'strike', v: 1.2 }),
+  P('mui', 'Dê', 'thuong', 'tho', 150, 12, 'Lông xoăn', { name: 'Áo Bông', k: 'shield', v: 0.06, turns: 2 }),
+  P('than', 'Khỉ', 'hiem', 'kim', 450, 5, 'Đuôi dài', { name: 'Ném Chuối', k: 'slow', v: 0.25, turns: 2 }),
+  P('dau', 'Gà', 'thuong', 'kim', 150, 12, 'Mào đỏ', { name: 'Gáy Sáng', k: 'atkUp', v: 0.1, turns: 2 }),
+  P('tuat', 'Chó', 'hiem', 'tho', 450, 5, 'Mũi thính', { name: 'Trung Thành', k: 'defUp', v: 0.2, turns: 2 }),
+  P('hoi', 'Lợn', 'thuong', 'thuy', 150, 12, 'Mũi hồng', { name: 'No Tròn', k: 'heal', v: 0.045 }),
+  P('phuong-hoang', 'Phượng Hoàng', 'than-thoai', 'hoa', 3000, 0, 'Lửa tái sinh', { name: 'Lửa Tái Sinh', k: 'heal', v: 0.09 }, 'than', true),
+  P('dai-bang', 'Đại Bàng', 'than-thoai', 'kim', 3000, 0, 'Mắt trời cao', { name: 'Bổ Nhào', k: 'strike', v: 1.9 }, 'than', true),
+  P('ky-lan', 'Kỳ Lân', 'than-thoai', 'moc', 3000, 0, 'Sừng cát tường', { name: 'Cát Tường', k: 'atkUp', v: 0.2, turns: 2 }, 'than'),
+  P('kim-quy', 'Rùa Thần', 'than-thoai', 'thuy', 3000, 0, 'Mai ngọc xanh', { name: 'Mai Thần', k: 'shield', v: 0.12, turns: 2 }, 'than')
 ];
 export const PET = Object.fromEntries(PETS.map((p) => [p.id, p])) as Record<string, PetDef>;
 

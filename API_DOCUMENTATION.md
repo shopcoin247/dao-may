@@ -78,7 +78,7 @@ Mọi lệnh gọi bằng `POST /api/<tên>`, thân là JSON, kèm `Authorizatio
 
 | Lệnh | Việc làm | Dữ liệu gửi |
 | --- | --- | --- |
-| `hero.starter` | Chọn anh hùng đầu tiên (miễn phí, kèm Pet Mão khóa) | `{ el: "kim" / "moc" / "thuy" / "hoa" / "tho" }` |
+| `hero.starter` | Chọn anh hùng đầu tiên (miễn phí, kèm Pet Mèo khóa) | `{ el: "kim" / "moc" / "thuy" / "hoa" / "tho" }` |
 | `hero.buy` | Mở thêm anh hùng bằng H | `{ el: "kim" / "moc" / "thuy" / "hoa" / "tho" }` |
 | `hero.select` | Chọn anh hùng ra trận | `{ el: "kim" / "moc" / "thuy" / "hoa" / "tho" }` |
 | `hero.skill` | Nâng cấp kỹ năng bằng Xu | `{ el: "kim" / "moc" / "thuy" / "hoa" / "tho", skill: integer }` |
@@ -146,6 +146,9 @@ Mọi lệnh gọi bằng `POST /api/<tên>`, thân là JSON, kèm `Authorizatio
 | `island.place` | Mua và đặt đồ trang trí | `{ deco: string, x: number, z: number, rot: number }` |
 | `island.remove` | Dỡ đồ trang trí, hoàn nửa giá | `{ id: integer }` |
 | `island.visit` | Thăm đảo của người chơi khác | `{ id: integer }` |
+| `island.tour` | Danh sách đảo để ghé thăm: đang chơi, bạn bè, được thả tim nhiều | `{ kind?: "online" / "friends" / "top" }` |
+| `island.random` | Chọn ngẫu nhiên một đảo của người chơi gần đây | `{ not?: integer }` |
+| `island.like` | Thả tim cho đảo, mỗi ngày một lần mỗi đảo | `{ id: integer }` |
 | `island.water` | Tưới cây giúp bạn bè, rút ngắn thời gian lớn | `{ id: integer, idx: integer }` |
 
 ### wallet
@@ -184,6 +187,9 @@ Mọi lệnh gọi bằng `POST /api/<tên>`, thân là JSON, kèm `Authorizatio
 | --- | --- | --- |
 | `chat.send` | Gửi tin nhắn | `{ ch: "world" / "guild" / "dm", to?: integer, text: string }` |
 | `chat.history` | Tin nhắn gần đây của kênh | `{ ch: "world" / "guild" / "dm", to?: integer }` |
+| `chat.threads` | Danh sách hội thoại riêng, mới nhất trước | không |
+| `chat.read` | Đánh dấu đã đọc hội thoại riêng | `{ id: integer }` |
+| `chat.block` | Chặn hoặc bỏ chặn một người chơi. Chặn thì hủy luôn kết bạn | `{ id: integer, on: boolean }` |
 | `chat.report` | Tố cáo người chơi | `{ id: integer, message?: integer, reason: string }` |
 
 ### guild

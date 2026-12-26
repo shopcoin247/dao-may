@@ -40,14 +40,14 @@ export type Look = Partial<Record<Slot, number>>;
 export class HeroActor extends Actor {
   el: El = 'kim';
   static async make(el: El, look: Look = {}, o: { lod?: boolean; aura?: boolean; own?: boolean } = {}) {
-    const a = new HeroActor(); a.el = el; const lod = o.lod || quality.lod, [p, an, gl] = await Promise.all([load(`heroes/${el}${lod ? '-lod' : ''}`), anims(), gearLib()]), m = cloneRig(p); a.height = 2.35; a.setup(m, an.clips, 0.75);
+    const a = new HeroActor(); a.el = el; const lod = o.lod || quality.lod, [p, an, gl] = await Promise.all([load(`heroes/${el}${lod ? '-lod' : ''}`), anims(), gearLib()]), m = cloneRig(p); a.height = 2.55; a.setup(m, an.clips, 0.85);
     const bone = (n: string) => m.getObjectByName(n), put = (slot: string, model: string, rarity: number, s = 1) => { const b = bone(slot), src = gl[model] as THREE.Mesh | undefined; if (!b || !src) return; const c = src.clone(); c.material = rarityMat(src.material as THREE.Material, rarity, 0.4); c.scale.multiplyScalar(s); b.add(c); return c; };
     const h = HEROES[el], w = look.kiem ?? 1, two = !h.offhand;
     // Anh hùng phép giữ vũ khí riêng, đổi màu theo phẩm chất; Kim đổi hẳn mẫu kiếm.
-    put('handslotr', el === 'kim' ? GEAR_MODEL.kiem[w - 1] : h.weapon, w, 1 + (w - 1) * 0.05);
-    if (look.khien && !two && el !== 'moc') put('handslotl', GEAR_MODEL.khien[look.khien - 1], look.khien); else if (h.offhand) put('handslotl', h.offhand, look.khien ?? 1);
-    const hat = m.getObjectByName('hat') as THREE.Mesh | undefined; if (hat && look.mu) hat.material = rarityMat(hat.material as THREE.Material, look.mu, 0.32); else if (look.mu && look.mu >= 3 && el === 'moc') put('head', GEAR_MODEL.mu[look.mu - 1], look.mu);
-    if (look.ao && look.ao >= 2) { const body = m.getObjectByName('body') as THREE.Mesh | undefined; if (body) { const c = new THREE.Color(RARITY[look.ao - 1].color), n = (body.material as THREE.MeshStandardMaterial).clone(); n.emissive = c.multiplyScalar(0.03 * look.ao); body.material = n; } }
+    put('handslotr', el === 'kim' ? GEAR_MODEL.kiem[w - 1] : h.weapon, w, 1.3 + (w - 1) * 0.05);
+    if (look.khien && !two && el !== 'moc') put('handslotl', GEAR_MODEL.khien[look.khien - 1], look.khien, 1.12); else if (h.offhand) put('handslotl', h.offhand, look.khien ?? 1, el === 'moc' ? 1.3 : 1.1);
+    const hat = m.getObjectByName('hat') as THREE.Mesh | undefined; if (hat && look.mu) hat.material = rarityMat(hat.material as THREE.Material, look.mu, 0.12); else if (look.mu && look.mu >= 3 && el === 'moc') put('head', GEAR_MODEL.mu[look.mu - 1], look.mu);
+    if (look.ao && look.ao >= 2) for (const n of ['body', 'giap']) { const body = m.getObjectByName(n) as THREE.Mesh | undefined; if (body) { const c = new THREE.Color(RARITY[look.ao - 1].color), n = (body.material as THREE.MeshStandardMaterial).clone(); n.emissive = c.multiplyScalar(0.01 * look.ao); body.material = n; } }
     if (o.own) a.ownMats(); if (o.aura !== false) { a.aura = new Aura(h.color, 0.9 + (look.ao ?? 1) * 0.05); a.root.add(a.aura.group); } return a;
   }
 }

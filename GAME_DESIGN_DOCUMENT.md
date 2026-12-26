@@ -42,7 +42,7 @@ Sáu ô: Kiếm, Khiên, Mũ, Áo, Quần, Giày. Năm phẩm chất, mỗi món
 
 ## Đi lại và gợi ý việc
 
-Đảo chính, Nông Trại, Quảng Trường và Thung Lũng đều đi lại được. Camera nhìn rộng gấp đôi bản đầu, chụm hai ngón hoặc lăn chuột để thu phóng. Khi lại gần một công trình, ô ruộng, ao cá hay người chơi khác, có mũi tên chỉ và một nút ghi đúng việc làm được lúc đó, ví dụ "Thu hoạch cà chua" hay "Vớt 3 con cá". Trên máy tính bấm phím E.
+Đảo chính, Nông Trại, Quảng Trường và Thung Lũng đều đi lại được. Góc nhìn xoay tự do 360 độ: kéo trên màn hình, vặn hai ngón, giữ chuột phải, nút xoay hoặc phím Q và R. Thu phóng bằng chụm hai ngón, lăn chuột, nút hoặc phím trừ và cộng; xa nhất thấy trọn cả đảo. Phím Home đưa về góc ban đầu. Khi lại gần một công trình, ô ruộng, ao cá hay người chơi khác, có mũi tên chỉ và một nút ghi đúng việc làm được lúc đó, ví dụ "Thu hoạch cà chua" hay "Vớt 3 con cá". Trên máy tính bấm phím E.
 
 ## Bản đồ chung
 
@@ -53,6 +53,10 @@ Sáu ô: Kiếm, Khiên, Mũ, Áo, Quần, Giày. Năm phẩm chất, mỗi món
 
 Cà chua, khoai tây, ngô chín sau 1, 2, 3 giờ. Gà ăn nông sản và đẻ trứng; gà đói chỉ ngừng đẻ, không chết. Ao cá nuôi 3 loại: cá chép mây 3 giờ, cá vàng 6 giờ, cá koi 12 giờ. Cho cá ăn nông sản một lần để lớn nhanh hơn 25%. Cá dùng cho Pet ăn hoặc bán ở Chợ. Ao bắt đầu với 3 chỗ, mở rộng tối đa 8. Có 3 món ăn cho Pet. Đảo đặt được 10 loại trang trí, bạn bè ghé thăm và tưới cây giúp.
 
+## Thăm nhà người khác
+
+Ghé được đảo của bất kỳ ai: từ danh sách người đang chơi, bạn bè, đảo nhiều tim, tìm theo tên, nhà ngẫu nhiên, thẻ người chơi, khung chat, hoặc 9 ngôi nhà quanh Quảng Trường. Ở đó gặp Anh Hùng và Pet của chủ nhà, thả tim (mỗi đảo một lần mỗi ngày, không có thưởng), nhắn tin, kết bạn. Chỉ bạn bè mới tưới cây giúp nhau được. Khách và chủ nhà không thấy nhau di chuyển trực tiếp.
+
 ## Đấu Trường
 
 - Đấu xếp hạng: gặp đội hình của người chơi cùng tầm do AI điều khiển, nên lúc nào cũng có đối thủ.
@@ -61,7 +65,7 @@ Cà chua, khoai tây, ngô chín sau 1, 2, 3 giờ. Gà ăn nông sản và đ�
 
 ## Chợ, bang, bạn bè
 
-Chợ bán vật phẩm, trang bị, Pet với phí 10%, giá bị giới hạn trong một khoảng quanh giá gốc để chống chuyển tiền trá hình. Bang tối đa 30 người, góp Xu để tăng cấp, mỗi cấp cộng 1% chỉ số. Có chat thế giới, chat bang và nhắn riêng.
+Chợ bán vật phẩm, trang bị, Pet với phí 10%, giá bị giới hạn trong một khoảng quanh giá gốc để chống chuyển tiền trá hình. Bang tối đa 30 người, góp Xu để tăng cấp, mỗi cấp cộng 1% chỉ số. Khung chat mở được ở mọi nơi trừ lúc đánh, có ba thẻ: thế giới, riêng, bang. Nhắn riêng được cho cả người chưa kết bạn, tối đa 20 người lạ mới mỗi ngày; chặn và tố cáo được.
 
 ## Tiền tệ
 

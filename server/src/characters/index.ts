@@ -38,7 +38,7 @@ query('player.view', 'Hồ sơ công khai của một người chơi', z.object(
   return { id: p.id, name: p.display, level: p.level, power: p.power, towerBest: p.tower_best, rating: p.rating, wins: p.wins, losses: p.losses, hero: p.hero, pet: f?.pet ?? null, look: f?.look ?? {}, stats: f?.stats ?? null, guild: g?.name ?? null, friend: fr ? (fr.status === 'ok' ? 'ok' : fr.a === c.pid ? 'sent' : 'incoming') : null, online: c.w.online().includes(p.id) };
 });
 
-action('hero.starter', 'Chọn anh hùng đầu tiên (miễn phí, kèm Pet Mão khóa)', z.object({ el: El5 }), async (c, i) => {
+action('hero.starter', 'Chọn anh hùng đầu tiên (miễn phí, kèm Pet Mèo khóa)', z.object({ el: El5 }), async (c, i) => {
   need(!(await c.q.one('SELECT 1 AS x FROM heroes WHERE player_id = $1', [c.pid])), 'Bạn đã chọn anh hùng rồi');
   await c.q.run('INSERT INTO heroes (player_id, el) VALUES ($1,$2)', [c.pid, i.el]); const pet = await newPet(c.q, c.cfg, c.pid, 'mao', c.now, true);
   await c.q.run('UPDATE players SET hero = $2, pet_id = $3 WHERE id = $1', [c.pid, i.el, pet.id]);

@@ -8,6 +8,7 @@ import { dedup, prune, weld, simplify, resample, meshopt, unpartition } from '@g
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { ARMOR } from './hero-armor.ts';
 
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
@@ -62,7 +63,7 @@ async function finish(doc: Document, file: string, ratio: number | null, error =
 }
 
 const isIK = (n: string) => /IK|control|toe-roll/i.test(n);
-async function character(src: string, out: string, o: { cells: Record<string, Grad>; hat?: string; skip: RegExp }, lods: [string, number][]) {
+async function character(src: string, out: string, o: { cells: Record<string, Grad>; hat?: string; skip: RegExp; armor?: string }, lods: [string, number][]) {
   for (const [suffix, ratio] of lods) {
     const s = await io.read(find(src)), root = s.getRoot(), skin = root.listSkins()[0], joints = skin.listJoints(), keep = joints.filter((j) => !isIK(j.getName())), ibm = skin.getInverseBindMatrices()!;
     const tex = await cellMap(root.listTextures()[0].getImage()!, o.cells), doc = new Document(), mats = new Map(), scene = doc.createScene('hero'), nodes = new Map<GNode, GNode>(), holder = doc.createNode('Rig');
@@ -89,6 +90,15 @@ async function character(src: string, out: string, o: { cells: Record<string, Gr
     keep.forEach((j, i) => { const e: number[] = []; ibm.getElement(joints.indexOf(j), e); I.set(e, i * 16); });
     const sk = doc.createSkin('rig').setInverseBindMatrices(doc.createAccessor().setArray(I).setType('MAT4').setBuffer(doc.getRoot().listBuffers()[0])).setSkeleton(nodes.get(keep[0])!);
     keep.forEach((j) => sk.addJoint(nodes.get(j)!)); node.setSkin(sk); holder.addChild(node);
+    if (o.armor) {
+      // Giáp riêng: 1 mesh nữa chung bộ xương, màu ở đỉnh.
+      const g = ARMOR[o.armor]().raw(), buf = doc.getRoot().listBuffers()[0], at = keep.map((j) => j.getName()), J = new Uint8Array(g.bone.length * 4), W = new Float32Array(g.bone.length * 4); g.bone.forEach((b, i) => { const k = at.indexOf(b); if (k < 0) throw new Error(`Thiếu xương ${b}`); J[i * 4] = k; W[i * 4] = 1; });
+      const ac = (arr: Float32Array | Uint8Array | Uint32Array, t: 'VEC3' | 'VEC4' | 'SCALAR') => doc.createAccessor().setArray(arr as never).setType(t).setBuffer(buf), pr = doc.createPrimitive().setMaterial(doc.createMaterial('giap').setRoughnessFactor(0.38).setMetallicFactor(0.12)).setAttribute('POSITION', ac(new Float32Array(g.pos), 'VEC3')).setAttribute('NORMAL', ac(new Float32Array(g.nor), 'VEC3')).setAttribute('COLOR_0', ac(new Float32Array(g.col), 'VEC3')).setAttribute('JOINTS_0', ac(J, 'VEC4')).setAttribute('WEIGHTS_0', ac(W, 'VEC4')).setIndices(ac(new Uint32Array(g.idx), 'SCALAR'));
+      holder.addChild(doc.createNode('giap').setMesh(doc.createMesh('giap').addPrimitive(pr)).setSkin(sk));
+      // Dáng dũng mãnh: đầu nhỏ lại, vai rộng, chân dài. Tỷ lệ đặt ở xương nên hoạt ảnh vẫn dùng chung.
+      const size = (n: string, s: [number, number, number]) => nodes.get(keep[at.indexOf(n)])!.setScale(s), big = o.armor === 'tho' ? 1.1 : 1, C = [1.2 * big, 1.1, 1.14 * big], H = 0.72, leg = 1.46;
+      size('chest', C as [number, number, number]); size('head', [H / C[0], H / C[1], H / C[2]]); for (const s of ['l', 'r']) size(`upperleg.${s}`, [1.14 * big, leg, 1.14 * big]); holder.setTranslation([0, 0.52 * (leg - 1), 0]);
+    }
     if (hat.pos.length) nodes.get(keep.find((j) => j.getName() === 'head')!)!.addChild(emit(doc, 'hat', hat, tex, mats, 'hero'));
     await finish(doc, `${out}${suffix}.glb`, ratio, suffix ? 0.02 : 0.003);
   }
@@ -96,11 +106,11 @@ async function character(src: string, out: string, o: { cells: Record<string, Gr
 const GEAR = /Sword|Shield|Axe|Mug|Wand|Staff|Spellbook|Crossbow|Knife|Throwable/;
 const LOD: [string, number][] = [['', 0.62], ['-lod', 0.22]];
 // Kim: giáp bạc viền vàng. Mộc: lục non. Thủy: lam ngọc. Hỏa: đỏ cam. Thổ: hổ phách nâu.
-await character('Knight.glb', 'heroes/kim', { hat: 'Knight_Helmet', skip: GEAR, cells: { '0,1': ['#FFE58A', '#D98A1E'], '2,2': ['#FFE58A', '#C9781A'], '3,0': ['#FFFFFF', '#A9B4D6'], '4,0': ['#D5DCF2', '#7F89B0'], '7,0': ['#F4F7FF', '#9AA5CC'], '1,1': ['#FFFFFF', '#D5DDF2'], '2,1': ['#FFFFFF', '#A9B4D6'], '3,1': ['#F2F5FF', '#98A3CA'], '4,1': ['#FFF0A0', '#E59A1C'], '7,1': ['#D5DCF2', '#7F89B0'], '1,0': ['#FFE9A8', '#D9A24A'] } }, LOD);
-await character('Rogue.glb', 'heroes/moc', { skip: GEAR, cells: { '0,1': ['#3FC46A', '#137A52'], '1,1': ['#A6E85C', '#3AA84A'], '1,2': ['#A6E85C', '#3AA84A'], '4,1': ['#7A9A55', '#3E5B34'], '1,0': ['#8A5A3A', '#5B3524'] } }, LOD);
-await character('Rogue_Hooded.glb', 'heroes/thuy', { skip: GEAR, cells: { '0,1': ['#2F9BE8', '#1C3FA0'], '1,1': ['#7FE3FF', '#2A86DE'], '1,2': ['#7FE3FF', '#2A86DE'], '5,0': ['#B9D9F5', '#6E9CCB'], '6,0': ['#5A8CC9', '#2F4F94'], '5,1': ['#B9D9F5', '#6E9CCB'], '6,1': ['#5A8CC9', '#2F4F94'], '7,1': ['#5A8CC9', '#2F4F94'], '4,1': ['#4A6AA8', '#263B70'] } }, LOD);
-await character('Mage.glb', 'heroes/hoa', { hat: 'Mage_Hat', skip: GEAR, cells: { '0,1': ['#FF6A45', '#B3182E'], '1,1': ['#FF6A45', '#B3182E'], '2,1': ['#FFD45E', '#FF8A2E'], '1,2': ['#FFD45E', '#FF8A2E'], '7,1': ['#A3283E', '#4A1030'], '2,2': ['#FFB04A', '#D9512E'], '5,0': ['#FFB04A', '#C9421E'] } }, LOD);
-await character('Barbarian.glb', 'heroes/tho', { hat: 'Barbarian_Hat', skip: GEAR, cells: { '0,1': ['#F2B65A', '#A8622A'], '1,1': ['#F2B65A', '#A8622A'], '2,2': ['#E8C27A', '#9A5F2E'], '1,0': ['#D9B48A', '#8A5E3E'], '1,2': ['#FFE08A', '#C98A2A'] } }, LOD);
+await character('Knight.glb', 'heroes/kim', { armor: 'kim', hat: 'Knight_Helmet', skip: GEAR, cells: { '0,1': ['#FFE58A', '#D98A1E'], '2,2': ['#FFE58A', '#C9781A'], '3,0': ['#FFFFFF', '#A9B4D6'], '4,0': ['#D5DCF2', '#7F89B0'], '7,0': ['#F4F7FF', '#9AA5CC'], '1,1': ['#FFFFFF', '#D5DDF2'], '2,1': ['#FFFFFF', '#A9B4D6'], '3,1': ['#F2F5FF', '#98A3CA'], '4,1': ['#FFF0A0', '#E59A1C'], '7,1': ['#D5DCF2', '#7F89B0'], '1,0': ['#FFE9A8', '#D9A24A'] } }, LOD);
+await character('Rogue.glb', 'heroes/moc', { armor: 'moc', skip: GEAR, cells: { '0,1': ['#3FC46A', '#137A52'], '1,1': ['#A6E85C', '#3AA84A'], '1,2': ['#A6E85C', '#3AA84A'], '4,1': ['#7A9A55', '#3E5B34'], '1,0': ['#8A5A3A', '#5B3524'] } }, LOD);
+await character('Rogue_Hooded.glb', 'heroes/thuy', { armor: 'thuy', skip: GEAR, cells: { '0,1': ['#2F9BE8', '#1C3FA0'], '1,1': ['#7FE3FF', '#2A86DE'], '1,2': ['#7FE3FF', '#2A86DE'], '5,0': ['#B9D9F5', '#6E9CCB'], '6,0': ['#5A8CC9', '#2F4F94'], '5,1': ['#B9D9F5', '#6E9CCB'], '6,1': ['#5A8CC9', '#2F4F94'], '7,1': ['#5A8CC9', '#2F4F94'], '4,1': ['#4A6AA8', '#263B70'] } }, LOD);
+await character('Mage.glb', 'heroes/hoa', { armor: 'hoa', skip: /Sword|Shield|Axe|Mug|Wand|Staff|Spellbook|Crossbow|Knife|Throwable|Mage_Hat/, cells: { '0,1': ['#FF6A45', '#B3182E'], '1,1': ['#FF6A45', '#B3182E'], '2,1': ['#FFD45E', '#FF8A2E'], '1,2': ['#FFD45E', '#FF8A2E'], '7,1': ['#A3283E', '#4A1030'], '2,2': ['#FFB04A', '#D9512E'], '5,0': ['#FFB04A', '#C9421E'] } }, LOD);
+await character('Barbarian.glb', 'heroes/tho', { armor: 'tho', hat: 'Barbarian_Hat', skip: GEAR, cells: { '0,1': ['#F2B65A', '#A8622A'], '1,1': ['#F2B65A', '#A8622A'], '2,2': ['#E8C27A', '#9A5F2E'], '1,0': ['#D9B48A', '#8A5E3E'], '1,2': ['#FFE08A', '#C98A2A'] } }, LOD);
 for (const [f, n, hat] of [['Skeleton_Minion', 'linh-xuong'], ['Skeleton_Warrior', 'chien-binh-xuong', 'Skeleton_Warrior_Helmet'], ['Skeleton_Rogue', 'thich-khach-xuong', 'Skeleton_Rogue_Hood'], ['Skeleton_Mage', 'phap-su-xuong', 'Skeleton_Mage_Hat']] as const)
   await character(`${f}.glb`, `monsters/${n}`, { hat, skip: /^$/, cells: { '1,2': ['#8E7BF0', '#46309E'], '2,2': ['#D95CC0', '#5B2470'] } }, [['', 0.6]]);
 

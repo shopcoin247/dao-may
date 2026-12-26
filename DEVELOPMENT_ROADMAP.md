@@ -6,12 +6,13 @@ Cập nhật 2026-12-26.
 
 | Giai đoạn | Kết quả |
 | --- | --- |
-| Tài sản | 5 Anh Hùng, 16 Pet, 9 loại quái, 6 ô trang bị, công trình, 133 icon |
-| Lõi | Tài khoản, sổ cái, cấu hình có phiên bản, 74 lệnh người chơi |
+| Tài sản | 5 Anh Hùng, 16 Pet, 9 loại quái, 6 ô trang bị, công trình, 136 icon |
+| Lõi | Tài khoản, sổ cái, cấu hình có phiên bản, 80 lệnh người chơi |
 | Chơi một mình | Tháp 100 tầng, trang bị, Pet, nông trại, nhiệm vụ, điểm danh, sự kiện |
 | Chơi nhiều người | Quảng Trường, săn tinh thể, chat, bạn bè, bang, chợ, đấu xếp hạng, đấu trực tiếp |
 | Tiền | Lệnh nạp, lệnh rút xử lý thủ công, chống rút hai lần |
 | Bản đồ rộng | Diện tích gấp 5, góc nhìn gấp đôi, đi lại ở mọi đảo, gợi ý việc khi lại gần, ao cá |
+| Góc nhìn và giao lưu | Xoay 360 độ, nhìn xa hơn 3,3 lần, chat thế giới và riêng, thăm nhà, giáp mới cho 5 Anh Hùng |
 | Website | Mã gắn vào trang web, gói Docker chạy với PostgreSQL |
 | Quản trị | 10 trang, 4 vai trò, nhật ký chỉ ghi thêm |
 

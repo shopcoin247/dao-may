@@ -12,12 +12,14 @@ export interface GEvent { id: number; title: string; detail: string; kind: strin
 export interface GState {
   now: number; day: string; me: { id: number; name: string; hero: El | null; petId: number | null; level: number; power: number; stats: { hp: number; atk: number; def: number; spd: number; crit: number } | null; towerBest: number; rating: number; wins: number; losses: number; plots: number; coops: number; pond: number; eggsTotal: number; tradeLocked: boolean; createdAt: number };
   wallet: { H: number; XU: number }; heroes: HeroRow[]; pets: PetRow[]; gear: GearRow[]; items: Record<string, number>; farm: FarmState; island: { id: number; deco: string; x: number; z: number; rot: number }[]; counters: Record<string, number>; claims: string[]; checkin: { day: string | null; streak: number };
-  guild: { id: number; name: string; level: number; exp: number; notice: string; role: string; donated: number } | null; friendRequests: number; events: GEvent[]; hunt: { start: number; end: number; open: boolean; id: string };
+  guild: { id: number; name: string; level: number; exp: number; notice: string; role: string; donated: number } | null; friendRequests: number; dmUnread: number; blocked: number[]; likes: number; events: GEvent[]; hunt: { start: number; end: number; open: boolean; id: string };
 }
-export type Route = 'home' | 'hero' | 'pet' | 'gear' | 'map' | 'farm' | 'tower' | 'market' | 'arena' | 'friends' | 'profile' | 'plaza' | 'hunt' | 'battle' | 'bag' | 'wallet' | 'quests' | 'events' | 'board' | 'guild' | 'chat' | 'visit';
-interface Store { token: string | null; s: GState | null; bal: Balance; route: Route; arg: any; toasts: { id: number; text: string; kind: string }[]; online: number; unread: number; live: any; reward: any }
+export type Route = 'home' | 'hero' | 'pet' | 'gear' | 'map' | 'farm' | 'tower' | 'market' | 'arena' | 'friends' | 'profile' | 'plaza' | 'hunt' | 'battle' | 'bag' | 'wallet' | 'quests' | 'events' | 'board' | 'guild' | 'tour' | 'visit';
+export interface ChatMsg { id: number; ch: string; from: number; to?: number; name: string; text: string; at: number }
+export interface ChatAt { ch: 'world' | 'guild' | 'dm'; to?: number; name?: string }
+interface Store { token: string | null; s: GState | null; bal: Balance; route: Route; arg: any; toasts: { id: number; text: string; kind: string }[]; online: number; chat: ChatAt | null; guildNew: number; last: (ChatMsg & { seen: number }) | null; live: any; reward: any }
 
-export const store: Store = { token: localStorage.getItem('dm.token'), s: null, bal: DEFAULTS, route: 'home', arg: null, toasts: [], online: 0, unread: 0, live: null, reward: null };
+export const store: Store = { token: localStorage.getItem('dm.token'), s: null, bal: DEFAULTS, route: 'home', arg: null, toasts: [], online: 0, chat: null, guildNew: 0, last: null, live: null, reward: null };
 const subs = new Set<() => void>(); let drift = 0;
 export const now = () => Date.now() + drift;
 export const notify = () => subs.forEach((f) => f());
@@ -26,7 +28,10 @@ export function useStore() { const [, set] = useState(0); useEffect(() => { cons
 export function useClock(ms = 1000) { const [, set] = useState(0); useEffect(() => { const t = setInterval(() => set((x) => x + 1), ms); return () => clearInterval(t); }, [ms]); return now(); }
 let tid = 0;
 export function toast(text: string, kind: 'ok' | 'bad' | 'info' = 'info') { const id = ++tid; store.toasts = [...store.toasts.slice(-2), { id, text, kind }]; notify(); setTimeout(() => { store.toasts = store.toasts.filter((t) => t.id !== id); notify(); }, 2800); }
-export function go(route: Route, arg: any = null) { if (store.route === route && store.arg === arg) return; store.route = route; store.arg = arg; sfx('tap'); notify(); }
+export function go(route: Route, arg: any = null) { if (store.route === route && store.arg === arg) return; if (store.route !== route) store.chat = null; store.route = route; store.arg = arg; sfx('tap'); notify(); }
+
+/** Mở khung trò chuyện ở bất kỳ màn nào; null để đóng. */
+export function openChat(c: ChatAt | null) { store.chat = c; notify(); }
 
 export class ApiError extends Error { code: string; constructor(m: string, code: string) { super(m); this.code = code; } }
 export async function api<T = any>(name: string, body: unknown = {}): Promise<T> {
@@ -43,7 +48,7 @@ export async function act<T = any>(name: string, body: unknown = {}, ok?: string
 }
 export const refresh = () => api('me.state').catch(() => {});
 export async function enter(token: string) { store.token = token; localStorage.setItem('dm.token', token); await api('me.state'); store.bal = (await api('config.get')).balance; notify(); connect(); }
-export function logout(tell = true) { if (tell && store.token) void api('auth.logout').catch(() => {}); store.token = null; store.s = null; store.route = 'home'; localStorage.removeItem('dm.token'); ws?.close(); notify(); }
+export function logout(tell = true) { if (tell && store.token) void api('auth.logout').catch(() => {}); store.token = null; store.s = null; store.route = 'home'; store.chat = null; store.last = null; store.guildNew = 0; localStorage.removeItem('dm.token'); ws?.close(); notify(); }
 
 // ───── WebSocket ─────
 let ws: WebSocket | null = null, retry = 0, ready = false; const handlers = new Map<string, Set<(m: any) => void>>();
@@ -57,7 +62,10 @@ function connect() {
 }
 on('toast', (m) => toast(m.text)); on('friend', (m) => { toast(m.text); void refresh(); }); on('sold', (m) => { toast(m.text, 'ok'); void refresh(); }); on('refresh', (m) => { if (m.text) toast(m.text, 'ok'); void refresh(); });
 on('config', () => { void api('config.get').then((r) => { store.bal = r.balance; }).then(refresh).catch(() => {}); });
-on('chat', (m) => { if (store.route !== 'chat' && m.from !== store.s?.me.id && m.ch !== 'world') { store.unread++; notify(); } });
+on('chat', (m) => {
+  const c = store.chat; if (!store.s || m.from === store.s.me.id || store.s.blocked.includes(m.from)) return; if (m.ch === 'world') { store.last = { ...m, seen: Date.now() }; notify(); } else if (m.ch === 'guild') { if (c?.ch !== 'guild') { store.guildNew++; notify(); } }
+  else if (c?.ch !== 'dm' || c.to !== m.from) { toast(`${m.name}: ${m.text.slice(0, 60)}`); sfx('good'); void refresh(); }
+});
 on('live', (m) => { store.live = m.b; go('battle', m.b); }); on('nomatch', () => toast('Chưa có ai cùng tầm, thử lại sau nhé'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && store.token && store.s) { void refresh(); connect(); } });
 

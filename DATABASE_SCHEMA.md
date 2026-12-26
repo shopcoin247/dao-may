@@ -523,3 +523,42 @@ Cá trong ao
 | `fed` | `BOOLEAN NOT NULL DEFAULT FALSE` |
 
 Index: `INDEX fish_owner ON fish (player_id)`
+
+## dm_threads
+
+Cuộc nhắn riêng và mốc đã đọc
+
+| Cột | Kiểu và ràng buộc |
+| --- | --- |
+| `player_id` | `BIGINT NOT NULL REFERENCES players(id)` |
+| `other` | `BIGINT NOT NULL REFERENCES players(id)` |
+| `last_id` | `BIGINT NOT NULL` |
+| `read_id` | `BIGINT NOT NULL DEFAULT 0` |
+| ràng buộc bảng | `PRIMARY KEY (player_id, other)` |
+
+Index: `INDEX dm_threads_last ON dm_threads (player_id, last_id DESC)`
+
+## blocks
+
+Người bị chặn
+
+| Cột | Kiểu và ràng buộc |
+| --- | --- |
+| `a` | `BIGINT NOT NULL REFERENCES players(id)` |
+| `b` | `BIGINT NOT NULL REFERENCES players(id)` |
+| `at` | `TIMESTAMPTZ NOT NULL` |
+| ràng buộc bảng | `PRIMARY KEY (a, b)` |
+| ràng buộc bảng | `CHECK (a <> b)` |
+
+Index: `INDEX blocks_b ON blocks (b)`
+
+## island_likes
+
+Tim thả cho đảo, mỗi ngày một lần
+
+| Cột | Kiểu và ràng buộc |
+| --- | --- |
+| `owner` | `BIGINT NOT NULL REFERENCES players(id)` |
+| `day` | `TEXT NOT NULL` |
+| `visitor` | `BIGINT NOT NULL REFERENCES players(id)` |
+| ràng buộc bảng | `PRIMARY KEY (owner, day, visitor)` |

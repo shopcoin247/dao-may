@@ -27,8 +27,8 @@ Phẩm chất: Thường `#C9D6EE`, Tốt `#3FD07F`, Hiếm `#FFC02E`, Sử thi 
 
 ## Anh Hùng
 
-- Cao khoảng 2,35 đơn vị, đầu chiếm gần một nửa. Chân ngắn, tay to.
-- Mỗi hệ một dáng riêng: Kim giáp và khiên, Mộc áo xanh hai dao, Thủy mũ trùm và sách phép, Hỏa mũ phù thủy và gậy, Thổ mũ gấu và rìu.
+- Cao khoảng 2,55 đơn vị. Vẫn dễ thương nhưng oai: đầu nhỏ lại, vai và ngực rộng, chân dài hơn, vũ khí to.
+- Mỗi hệ một dáng riêng: Kim giáp vàng, mào đỏ, cánh mũ và khiên; Mộc gạc hươu, giáp lá, hai dao; Thủy vương miện băng, vai tinh thể, sách phép; Hỏa sừng rồng, cánh lửa, gậy; Thổ sừng bò, vai đá, rìu lớn. Phần giáp tự dựng trong `tools/hero-armor.ts`.
 - Hào quang nguyên tố là vòng phép dưới chân và hạt bay lên, cùng màu hệ.
 - Dùng chung bộ xương và bộ động tác, nên thêm Anh Hùng mới không tăng nhiều dung lượng.
 
@@ -36,7 +36,7 @@ Phẩm chất: Thường `#C9D6EE`, Tốt `#3FD07F`, Hiếm `#FFC02E`, Sử thi 
 
 - Đầu to, mắt đen lớn có đốm sáng, má hồng, thân nhỏ. Cao khoảng một nửa Anh Hùng.
 - Nhận ra loài bằng một đặc điểm lớn: tai, sừng, mào, đuôi, mai hoặc cánh.
-- Mão là mèo, theo con giáp Việt Nam.
+- Pet gọi bằng tên con vật thuần Việt: Chuột, Trâu, Hổ, Mèo, Rồng, Rắn, Ngựa, Dê, Khỉ, Gà, Chó, Lợn. Không dùng tên Hán Việt (Tý, Sửu…) trong giao diện.
 - Thần thú có thêm cánh, bờm hoặc mai phát sáng.
 
 ## Môi trường
